@@ -1,4 +1,4 @@
-const API_BASE = '/api/scores';
+const API_BASE = 'https://snake-game-backend-b21h.onrender.com/api/scores';
 
 export async function saveScore(playerName, score) {
   const response = await fetch(API_BASE, {
