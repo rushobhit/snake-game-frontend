@@ -26,10 +26,30 @@ export default function App() {
   const directionRef = useRef(INITIAL_DIRECTION);
   const scoreSavedRef = useRef(false);
 
+  // Detect touch devices
+  const isMobile =
+  typeof window !== "undefined" &&
+  window.matchMedia("(pointer: coarse)").matches;
+
+  // Shared direction change function
+  const changeDirection = (newDirection) => {
+    const current = directionRef.current;
+
+    const isOpposite =
+      current.x + newDirection.x === 0 &&
+      current.y + newDirection.y === 0;
+
+    if (!isOpposite) {
+      directionRef.current = newDirection;
+      setDirection(newDirection);
+    }
+  };
+
   useEffect(() => {
     loadLeaderboard();
   }, []);
 
+  // Keyboard controls
   useEffect(() => {
     const handleKeyDown = (e) => {
       const keyMap = {
@@ -40,22 +60,18 @@ export default function App() {
       };
 
       const newDirection = keyMap[e.key];
-      if (!newDirection) return;
 
-      const current = directionRef.current;
-      const isOpposite =
-        current.x + newDirection.x === 0 && current.y + newDirection.y === 0;
-
-      if (!isOpposite) {
-        directionRef.current = newDirection;
-        setDirection(newDirection);
+      if (newDirection) {
+        changeDirection(newDirection);
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
+
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
+  // Game loop
   useEffect(() => {
     if (!isRunning || gameOver) return;
 
@@ -94,12 +110,14 @@ export default function App() {
 
   useEffect(() => {
     if (!gameOver || scoreSavedRef.current) return;
+
     scoreSavedRef.current = true;
     handleSaveScore(score);
   }, [gameOver, score]);
 
   const startGame = () => {
     const freshSnake = [...INITIAL_SNAKE];
+
     setSnake(freshSnake);
     setDirection(INITIAL_DIRECTION);
     directionRef.current = INITIAL_DIRECTION;
@@ -136,7 +154,46 @@ export default function App() {
       <div className="game-container">
         <div className="game-left">
           <h1 className="game-title">Snake Game</h1>
+
           <SnakeBoard snake={snake} food={food} />
+
+          {isMobile && (
+  <div className="mobile-controls">
+    <button
+      type="button"
+      className="control-btn"
+      onPointerDown={() => changeDirection({ x: 0, y: -1 })}
+    >
+      ↑
+    </button>
+
+    <div className="middle-row">
+      <button
+        type="button"
+        className="control-btn"
+        onPointerDown={() => changeDirection({ x: -1, y: 0 })}
+      >
+        ←
+      </button>
+
+      <button
+        type="button"
+        className="control-btn"
+        onPointerDown={() => changeDirection({ x: 1, y: 0 })}
+      >
+        →
+      </button>
+    </div>
+
+    <button
+      type="button"
+      className="control-btn"
+      onPointerDown={() => changeDirection({ x: 0, y: 1 })}
+    >
+      ↓
+    </button>
+  </div>
+)}
         </div>
 
         <div className="game-right">
@@ -148,7 +205,8 @@ export default function App() {
               onChange={(e) => setPlayerName(e.target.value)}
               placeholder="Enter player name"
             />
-            <button className="start-btn" onClick={startGame}>
+
+            <button type="button" className="start-btn" onClick={startGame}>
               {gameOver ? 'Restart Game' : 'Start Game'}
             </button>
           </div>
@@ -163,6 +221,7 @@ export default function App() {
 
           <div className="leaderboard">
             <h3>Top Scores</h3>
+
             <ul>
               {leaderboard.length > 0 ? (
                 leaderboard.map((item) => (
