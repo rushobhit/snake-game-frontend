@@ -1,4 +1,5 @@
-export const GRID_SIZE = 20;
+import { GRID_SIZE, FOOD_TYPES } from './constants';
+
 export const CELL_SIZE = 20;
 
 export const INITIAL_SNAKE = [
@@ -21,7 +22,11 @@ export function randomFood(snake) {
     snake.some((segment) => segment.x === food.x && segment.y === food.y)
   );
 
-  return food;
+  // 10% chance for a Golden Apple
+  const isGolden = Math.random() < 0.1;
+  const foodProps = isGolden ? FOOD_TYPES.GOLDEN : FOOD_TYPES.NORMAL;
+
+  return { ...food, ...foodProps };
 }
 
 export function isSamePosition(a, b) {

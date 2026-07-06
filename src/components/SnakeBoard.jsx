@@ -1,7 +1,7 @@
-import { useEffect, useRef } from 'react';
-import { CELL_SIZE, GRID_SIZE } from '../utils/gameUtils';
+import React, { useEffect, useRef } from 'react';
+import { CELL_SIZE, GRID_SIZE } from '../utils/constants';
 
-export default function SnakeBoard({ snake, food }) {
+const SnakeBoard = React.memo(({ snake, food }) => {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -31,7 +31,7 @@ export default function SnakeBoard({ snake, food }) {
       ctx.stroke();
     }
 
-    ctx.fillStyle = '#ef4444';
+    ctx.fillStyle = food.color || '#ef4444';
     ctx.fillRect(food.x * CELL_SIZE, food.y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
 
     snake.forEach((segment, index) => {
@@ -55,4 +55,6 @@ export default function SnakeBoard({ snake, food }) {
       />
     </div>
   );
-}
+});
+
+export default SnakeBoard;

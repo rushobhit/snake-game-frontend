@@ -1,4 +1,6 @@
-export default function ScoreBoard({ score, highScore, gameOver }) {
+import React from 'react';
+
+const ScoreBoard = React.memo(({ score, highScore, gameOver }) => {
   return (
     <div className="scoreboard">
       <div className="score-card">
@@ -16,4 +18,6 @@ export default function ScoreBoard({ score, highScore, gameOver }) {
       </div>
     </div>
   );
-}
+});
+
+export default ScoreBoard;

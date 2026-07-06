@@ -3,110 +3,39 @@ import SnakeBoard from './components/SnakeBoard';
 import ScoreBoard from './components/ScoreBoard';
 import ControlsInfo from './components/ControlsInfo';
 import { getTopScores, saveScore } from './services/scoreService';
-import {
-  INITIAL_DIRECTION,
-  INITIAL_SNAKE,
-  hasCollision,
-  isSamePosition,
-  randomFood,
-} from './utils/gameUtils';
+import { useSnakeGame } from './hooks/useSnakeGame';
+import { DIRECTIONS, DIFFICULTY } from './utils/constants';
 import './index.css';
 
 export default function App() {
-  const [snake, setSnake] = useState(INITIAL_SNAKE);
-  const [direction, setDirection] = useState(INITIAL_DIRECTION);
-  const [food, setFood] = useState(randomFood(INITIAL_SNAKE));
-  const [score, setScore] = useState(0);
-  const [highScore, setHighScore] = useState(0);
-  const [isRunning, setIsRunning] = useState(false);
-  const [gameOver, setGameOver] = useState(false);
+  const {
+    snake,
+    direction,
+    food,
+    score,
+    highScore,
+    isRunning,
+    isPaused,
+    gameOver,
+    difficulty,
+    changeDirection,
+    startGame,
+    togglePause,
+    changeDifficulty,
+  } = useSnakeGame();
+
   const [playerName, setPlayerName] = useState('Shobhit');
   const [leaderboard, setLeaderboard] = useState([]);
-
-  const directionRef = useRef(INITIAL_DIRECTION);
   const scoreSavedRef = useRef(false);
 
   // Detect touch devices
   const isMobile =
-  typeof window !== "undefined" &&
-  window.matchMedia("(pointer: coarse)").matches;
-
-  // Shared direction change function
-  const changeDirection = (newDirection) => {
-    const current = directionRef.current;
-
-    const isOpposite =
-      current.x + newDirection.x === 0 &&
-      current.y + newDirection.y === 0;
-
-    if (!isOpposite) {
-      directionRef.current = newDirection;
-      setDirection(newDirection);
-    }
-  };
+    typeof window !== "undefined" &&
+    window.matchMedia("(pointer: coarse)").matches;
 
   useEffect(() => {
     loadLeaderboard();
   }, []);
-
-  // Keyboard controls
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      const keyMap = {
-        ArrowUp: { x: 0, y: -1 },
-        ArrowDown: { x: 0, y: 1 },
-        ArrowLeft: { x: -1, y: 0 },
-        ArrowRight: { x: 1, y: 0 },
-      };
-
-      const newDirection = keyMap[e.key];
-
-      if (newDirection) {
-        changeDirection(newDirection);
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
-
-  // Game loop
-  useEffect(() => {
-    if (!isRunning || gameOver) return;
-
-    const interval = setInterval(() => {
-      setSnake((prevSnake) => {
-        const newHead = {
-          x: prevSnake[0].x + directionRef.current.x,
-          y: prevSnake[0].y + directionRef.current.y,
-        };
-
-        const bodyToCheck = prevSnake.slice(0, -1);
-
-        if (hasCollision(newHead, bodyToCheck)) {
-          setGameOver(true);
-          setIsRunning(false);
-          return prevSnake;
-        }
-
-        const newSnake = [newHead, ...prevSnake];
-
-        if (isSamePosition(newHead, food)) {
-          const newScore = score + 1;
-          setScore(newScore);
-          setHighScore((prev) => Math.max(prev, newScore));
-          setFood(randomFood(newSnake));
-          return newSnake;
-        }
-
-        newSnake.pop();
-        return newSnake;
-      });
-    }, 150);
-
-    return () => clearInterval(interval);
-  }, [isRunning, gameOver, food, score]);
 
   useEffect(() => {
     if (!gameOver || scoreSavedRef.current) return;
@@ -115,18 +44,12 @@ export default function App() {
     handleSaveScore(score);
   }, [gameOver, score]);
 
-  const startGame = () => {
-    const freshSnake = [...INITIAL_SNAKE];
-
-    setSnake(freshSnake);
-    setDirection(INITIAL_DIRECTION);
-    directionRef.current = INITIAL_DIRECTION;
-    setFood(randomFood(freshSnake));
-    setScore(0);
-    setGameOver(false);
-    setIsRunning(true);
-    scoreSavedRef.current = false;
-  };
+  // Reset save ref on new game
+  useEffect(() => {
+    if (!gameOver) {
+      scoreSavedRef.current = false;
+    }
+  }, [gameOver]);
 
   const handleSaveScore = async (finalScore) => {
     if (!playerName.trim()) return;
@@ -153,47 +76,77 @@ export default function App() {
     <div className="app">
       <div className="game-container">
         <div className="game-left">
-          <h1 className="game-title">Snake Game</h1>
+          <div className="header-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <h1 className="game-title">Snake Game</h1>
+            {isRunning && !gameOver && (
+              <button className="start-btn" style={{ width: 'auto' }} onClick={togglePause}>
+                {isPaused ? 'Resume' : 'Pause'}
+              </button>
+            )}
+          </div>
 
-          <SnakeBoard snake={snake} food={food} />
+          <div style={{ position: 'relative' }}>
+            <SnakeBoard snake={snake} food={food} />
+            
+            {gameOver && (
+              <div className="game-over-modal" style={{
+                position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', 
+                background: 'rgba(0,0,0,0.8)', display: 'flex', flexDirection: 'column', 
+                alignItems: 'center', justifyContent: 'center', borderRadius: '10px'
+              }}>
+                <h2 style={{ color: '#ef4444', fontSize: '2rem', marginBottom: '10px' }}>Game Over!</h2>
+                <p style={{ fontSize: '1.2rem', marginBottom: '20px' }}>Score: {score}</p>
+                <button className="start-btn" style={{ width: 'auto', padding: '12px 24px' }} onClick={startGame}>
+                  Play Again
+                </button>
+              </div>
+            )}
+            
+            {isPaused && !gameOver && (
+              <div className="game-over-modal" style={{
+                position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', 
+                background: 'rgba(0,0,0,0.5)', display: 'flex', flexDirection: 'column', 
+                alignItems: 'center', justifyContent: 'center', borderRadius: '10px'
+              }}>
+                <h2 style={{ color: '#fff', fontSize: '2rem' }}>Paused</h2>
+              </div>
+            )}
+          </div>
 
           {isMobile && (
-  <div className="mobile-controls">
-    <button
-      type="button"
-      className="control-btn"
-      onPointerDown={() => changeDirection({ x: 0, y: -1 })}
-    >
-      ↑
-    </button>
-
-    <div className="middle-row">
-      <button
-        type="button"
-        className="control-btn"
-        onPointerDown={() => changeDirection({ x: -1, y: 0 })}
-      >
-        ←
-      </button>
-
-      <button
-        type="button"
-        className="control-btn"
-        onPointerDown={() => changeDirection({ x: 1, y: 0 })}
-      >
-        →
-      </button>
-    </div>
-
-    <button
-      type="button"
-      className="control-btn"
-      onPointerDown={() => changeDirection({ x: 0, y: 1 })}
-    >
-      ↓
-    </button>
-  </div>
-)}
+            <div className="mobile-controls">
+              <button
+                type="button"
+                className="control-btn"
+                onPointerDown={(e) => { e.preventDefault(); changeDirection(DIRECTIONS.UP); }}
+              >
+                ↑
+              </button>
+              <div className="middle-row">
+                <button
+                  type="button"
+                  className="control-btn"
+                  onPointerDown={(e) => { e.preventDefault(); changeDirection(DIRECTIONS.LEFT); }}
+                >
+                  ←
+                </button>
+                <button
+                  type="button"
+                  className="control-btn"
+                  onPointerDown={(e) => { e.preventDefault(); changeDirection(DIRECTIONS.RIGHT); }}
+                >
+                  →
+                </button>
+              </div>
+              <button
+                type="button"
+                className="control-btn"
+                onPointerDown={(e) => { e.preventDefault(); changeDirection(DIRECTIONS.DOWN); }}
+              >
+                ↓
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="game-right">
@@ -204,10 +157,35 @@ export default function App() {
               value={playerName}
               onChange={(e) => setPlayerName(e.target.value)}
               placeholder="Enter player name"
+              disabled={isRunning && !gameOver}
             />
 
+            {!isRunning && !gameOver && (
+              <div style={{ display: 'flex', gap: '10px', marginTop: '10px', marginBottom: '10px' }}>
+                {Object.values(DIFFICULTY).map((level) => (
+                  <button
+                    key={level.label}
+                    onClick={() => changeDifficulty(level)}
+                    style={{
+                      flex: 1,
+                      padding: '8px',
+                      background: difficulty.label === level.label ? '#3b82f6' : '#1f2937',
+                      color: 'white',
+                      border: 'none',
+                      borderRadius: '5px',
+                      cursor: 'pointer',
+                      fontWeight: 'bold',
+                      transition: 'background 0.2s'
+                    }}
+                  >
+                    {level.label}
+                  </button>
+                ))}
+              </div>
+            )}
+
             <button type="button" className="start-btn" onClick={startGame}>
-              {gameOver ? 'Restart Game' : 'Start Game'}
+              {gameOver ? 'Restart Game' : isRunning ? 'Restart Game' : 'Start Game'}
             </button>
           </div>
 
@@ -221,7 +199,6 @@ export default function App() {
 
           <div className="leaderboard">
             <h3>Top Scores</h3>
-
             <ul>
               {leaderboard.length > 0 ? (
                 leaderboard.map((item) => (
