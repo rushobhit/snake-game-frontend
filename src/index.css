@@ -330,6 +330,7 @@ p {
   .scoreboard {
     grid-template-columns: 1fr;
     grid-template-rows: auto auto;
+    overflow-y: auto
   }
   .score-main {
     flex-direction: column;

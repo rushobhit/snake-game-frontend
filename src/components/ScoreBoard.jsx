@@ -2,7 +2,7 @@ import React from 'react';
 
 const ScoreBoard = React.memo(({ score, highScore, combo, gameOver }) => {
   return (
-    <div className="scoreboard">
+    <div className="scoreboard" overflow-y: auto>
       <div className="score-main">
         <div className="score-card">
           <span>Score</span>
