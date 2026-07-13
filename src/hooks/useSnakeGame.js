@@ -71,10 +71,12 @@ export function useSnakeGame() {
   // Keyboard controls
   useEffect(() => {
     const handleKeyDown = (e) => {
+      // Ignore key events if user is typing in input fields
+      if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) {
+        return;
+      }
+
       if (e.code === 'Space' || e.key === ' ') {
-        if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) {
-          return;
-        }
         e.preventDefault();
         togglePause();
         return;
@@ -85,13 +87,9 @@ export function useSnakeGame() {
         ArrowDown: DIRECTIONS.DOWN,
         ArrowLeft: DIRECTIONS.LEFT,
         ArrowRight: DIRECTIONS.RIGHT,
-        w: DIRECTIONS.UP,
-        s: DIRECTIONS.DOWN,
-        a: DIRECTIONS.LEFT,
-        d: DIRECTIONS.RIGHT,
       };
 
-      const newDirection = keyMap[e.key.toLowerCase()] || keyMap[e.key];
+      const newDirection = keyMap[e.key];
       if (newDirection) {
         e.preventDefault();
         changeDirection(newDirection);
