@@ -29,11 +29,20 @@ export default function App() {
   } = useSnakeGame();
 
   const [playerName, setPlayerName] = useState(() => {
-    return localStorage.getItem('snakePlayerName') || '';
+    try {
+      return localStorage.getItem('snakePlayerName') || '';
+    } catch (e) {
+      console.warn("localStorage is not accessible:", e);
+      return '';
+    }
   });
   
   useEffect(() => {
-    localStorage.setItem('snakePlayerName', playerName);
+    try {
+      localStorage.setItem('snakePlayerName', playerName);
+    } catch (e) {
+      console.warn("localStorage is not accessible:", e);
+    }
   }, [playerName]);
 
   const [leaderboard, setLeaderboard] = useState([]);
@@ -265,7 +274,6 @@ export default function App() {
             </div>
           )}
         </div>
-        <div>
         <div className="game-right">
           <div className="top-panel">
             <input
@@ -275,7 +283,7 @@ export default function App() {
               onChange={(e) => setPlayerName(e.target.value)}
               placeholder="Enter player name"
               disabled={isRunning && !gameOver}
-              />
+            />
             <button type="button" className="start-btn" onClick={handleStartGame}>
               {gameOver ? 'Restart' : isRunning ? 'Restart' : 'Start'}
             </button>
@@ -283,8 +291,8 @@ export default function App() {
 
           {!isRunning && (
             <div style={{ display: 'flex', gap: '10px', marginBottom: '10px' }}>
-                {Object.values(DIFFICULTY).map((level) => (
-                  <button
+              {Object.values(DIFFICULTY).map((level) => (
+                <button
                   key={level.label}
                   onClick={() => changeDifficulty(level)}
                   style={{
@@ -297,18 +305,17 @@ export default function App() {
                     cursor: 'pointer',
                     fontWeight: 'bold',
                     transition: 'background 0.2s'
-                    }}
-                    >
-                    {level.label}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+                  }}
+                >
+                  {level.label}
+                </button>
+              ))}
+            </div>
+          )}
 
           <ScoreBoard
             score={score}
-            highScore={Math.max(score, leaderboard.length > 0 ? leaderboard[0].score : 0)}
+            highScore={Math.max(score, leaderboard.length > 0 && leaderboard[0] ? leaderboard[0].score || 0 : 0)}
             combo={combo}
             gameOver={gameOver}
           />

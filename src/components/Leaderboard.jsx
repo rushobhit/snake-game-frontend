@@ -7,6 +7,7 @@ const Leaderboard = ({ leaderboard }) => {
       <ul>
         {leaderboard.length > 0 ? (
           leaderboard.map((item, index) => {
+            if (!item) return null;
             let className = '';
             if (index === 0) className = 'gold';
             else if (index === 1) className = 'silver';
