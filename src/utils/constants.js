@@ -1,10 +1,10 @@
-export const GRID_SIZE = 20;
+export const GRID_SIZE = 25;
 export const CELL_SIZE = 20;
 
 export const INITIAL_SNAKE = [
-  { x: 8, y: 10 },
-  { x: 7, y: 10 },
-  { x: 6, y: 10 },
+  { x: 12, y: 12 },
+  { x: 11, y: 12 },
+  { x: 10, y: 12 },
 ];
 
 export const INITIAL_DIRECTION = { x: 1, y: 0 };
