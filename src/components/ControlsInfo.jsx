@@ -1,3 +1,7 @@
+/**
+ * Simple informational component displaying basic movement directions
+ * and pause key mappings for gameplay instructions.
+ */
 export default function ControlsInfo() {
   return (
     <div className="controls-box">

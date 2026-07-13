@@ -1,5 +1,12 @@
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'https://snake-game-backend-b21h.onrender.com/api/scores';
 
+/**
+ * Send score details to the backend API.
+ * 
+ * @param {string} playerName Player name input string
+ * @param {number} score Final game score reached
+ * @param {string} difficulty Difficulty level selected
+ */
 export async function saveScore(playerName, score, difficulty) {
   const response = await fetch(API_BASE, {
     method: 'POST',
@@ -16,10 +23,13 @@ export async function saveScore(playerName, score, difficulty) {
   return response.json();
 }
 
+/**
+ * Fetch top 10 leaderboard scores from the backend API.
+ */
 export async function getTopScores() {
   try {
     const response = await fetch(`${API_BASE}/top`, {
-      cache: 'no-store', // Prevent browser caching
+      cache: 'no-store', // Prevent browser caching of scores
       headers: {
         'Accept': 'application/json',
       }
