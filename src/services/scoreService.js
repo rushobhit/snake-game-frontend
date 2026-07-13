@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api/scores';
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'https://snake-game-backend-b21h.onrender.com/api/scores';
 
 export async function saveScore(playerName, score, difficulty) {
   const response = await fetch(API_BASE, {
